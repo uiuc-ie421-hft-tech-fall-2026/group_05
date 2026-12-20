@@ -4,7 +4,7 @@ The demo follows an order from submission through a partial fill, then recovers 
 
 ## Build and verify
 
-Run these commands from the repository root. The tests start temporary local processes and choose their own ports.
+Run these commands from `code/`. The tests start temporary local processes and choose their own ports.
 
 ```sh
 make
@@ -15,7 +15,7 @@ The 22 integration suites and three selective-recovery fault schedules cover WAL
 
 ## Start a fenced Raft cluster
 
-Use a fresh WAL directory for each presentation. Run the setup below in four terminals from the repository root. Keep each process in its terminal so you can stop and restart a specific node during the demo.
+Use a fresh WAL directory for each presentation. Run the setup below in four terminals from `code/`. Keep each process in its terminal so you can stop and restart a specific node during the demo.
 
 ```sh
 mkdir -p build/presentation
@@ -151,13 +151,13 @@ python3 experiments/evaluate.py venue-load --orders 250 --rates 100,300,700,1400
   --fault-trials 5 --output build/venue_evaluation.json
 ```
 
-Use the [technical report](REPORT.md) for the figures and the explanations of what each timer measures.
+Use the [technical report](../report/REPORT.md) for the figures and the explanations of what each timer measures.
 
 - **Architecture.** Show where the OMS persists an intent, sends it to the venue, and commits the reply. Explain which records a client success depends on in each replication mode.
 - **Failure recovery.** Show the missing acknowledgment, the fill at the venue, and the recovered position. Distinguish the time to observe a Raft leader from the time to a successful `READY` response.
 - **Performance.** Use the final four-mode comparison for healthy, single-client traffic. Use the fixed-arrival-rate experiment to show how the queue grows at higher offered rates. State that these measurements came from a single host and a simulated venue.
 
-The runnable harness and results are linked from the [README](README.md#tests-and-benchmark).
+The runnable harness and results are linked from the [README](../README.md#tests-and-benchmark).
 
 ## Browser dashboard
 

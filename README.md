@@ -12,7 +12,7 @@ You need a C++20 compiler and Make. The supplied build targets macOS and Linux. 
 
 ```sh
 git clone https://github.com/tracira/IE421-Group-05.git
-cd IE421-Group-05
+cd IE421-Group-05/code
 make
 make test
 ```
@@ -21,7 +21,7 @@ The executable is `build/oms`. Run `build/oms --help` for process and client opt
 
 Run `make dashboard` and open [Guided incident](http://127.0.0.1:8421/) or [One-click demo](http://127.0.0.1:8421/demo). Each run starts a private cluster. Watch a ten-unit buy lose its acknowledgment and recover with four units filled, six working, and ten reserved. Stop the dashboard with Ctrl+C.
 
-For a live walkthrough covering risk checks, a lost acknowledgment, automatic failover, and stale-writer fencing, follow the [demo and presentation guide](DEMO.md). The [technical report](REPORT.md) includes the system design, benchmark methodology, and results.
+For a live walkthrough covering risk checks, a lost acknowledgment, automatic failover, and stale-writer fencing, follow the [demo and presentation guide](code/DEMO.md). The [technical report](report/REPORT.md) includes the system design, benchmark methodology, and results.
 
 ## Get started with any cluster size
 
@@ -38,7 +38,7 @@ Choose the size when you create a cluster. A WAL records the member list, so an 
 
 ### Option 1: local processes
 
-Run `make`, then run these blocks in one `bash` or `zsh` terminal from the repository root. Set `N` to the number of nodes. Each size gets its own WAL directory, and the nodes are named `n1`, `n2`, and so on.
+Run `make`, then run these blocks in one `bash` or `zsh` terminal from `code/`. Set `N` to the number of nodes. Each size gets its own WAL directory, and the nodes are named `n1`, `n2`, and so on.
 
 ```sh
 N=5
@@ -104,7 +104,7 @@ pkill -f "$dir/"
 
 ### Option 2: one Linux VM per node
 
-This option needs Vagrant and VirtualBox. The [Vagrantfile](Vagrantfile) supports 3 to 10 nodes plus one exchange VM. Nodes take their names in this order: `alpha bravo charlie delta echo foxtrot golf hotel india juliett`. `OMS_NODES` sets the node count (default 3) and `OMS_MEMORY` sets the memory of each VM in MB (default 1536). Each VM also gets 2 virtual CPUs. Ten nodes at 1024 MB need about 11 GB of memory.
+This option needs Vagrant and VirtualBox. The [Vagrantfile](code/Vagrantfile) supports 3 to 10 nodes plus one exchange VM. Nodes take their names in this order: `alpha bravo charlie delta echo foxtrot golf hotel india juliett`. `OMS_NODES` sets the node count (default 3) and `OMS_MEMORY` sets the memory of each VM in MB (default 1536). Each VM also gets 2 virtual CPUs. Ten nodes at 1024 MB need about 11 GB of memory.
 
 For five nodes, set both variables and name every VM. A plain `vagrant up` starts only the single `test` VM.
 
@@ -307,15 +307,15 @@ Enable `--venue-recovery on` on every OMS node in a primary-backup or Raft deplo
 
 The exchange's `VENUE_HEAD` returns the latest durable feed sequence. `VENUE_NEXT <after>` returns the next submission or identified execution report. `OPEN_AT <after> <watermark>` pages through working orders as of the selected watermark. The OMS journals its replay cursor and matches reports by order sequence, venue order ID, and execution ID. With venue recovery enabled, generate simulated fills with `FILL` and ingest them through `RECONCILE` or the refresh before the next submission.
 
-Use `--snapshot-page-size 32` on the nodes to fetch up to 32 working orders per snapshot request. The default is one working order per request. In a Raft deployment with venue recovery, `PROFILE READY` appends `RECOVERY <ran> <replay_ns> <replay_requests> <snapshot_ns> <snapshot_requests> <reconciliation_ns> <reconciliation_requests>` to the readiness reply. A value of zero for `ran` indicates the leader was already recovered and the stage counters are zero. [Controlled recovery study](REPORT.md#controlled-recovery-study)
+Use `--snapshot-page-size 32` on the nodes to fetch up to 32 working orders per snapshot request. The default is one working order per request. In a Raft deployment with venue recovery, `PROFILE READY` appends `RECOVERY <ran> <replay_ns> <replay_requests> <snapshot_ns> <snapshot_requests> <reconciliation_ns> <reconciliation_requests>` to the readiness reply. A value of zero for `ran` indicates the leader was already recovered and the stage counters are zero. [Controlled recovery study](report/REPORT.md#controlled-recovery-study)
 
-In a fenced Raft deployment, `--selective-recovery on` lets submissions and `READY <instrument>` reconcile just the requested instrument. `READY` checks global recovery. [Selective recovery protocol and assumptions](experiments/selective/PROTOCOL.md)
+In a fenced Raft deployment, `--selective-recovery on` lets submissions and `READY <instrument>` reconcile just the requested instrument. `READY` checks global recovery. [Selective recovery protocol and assumptions](code/experiments/selective/PROTOCOL.md)
 
 For fenced order entry, add `--gateway-session desk` to the exchange and all three Raft nodes in the demo. Use a fresh WAL directory for the fenced demo or reuse WALs from the same session. The simulator records the leader's term and owner and checks both on every submission and cancel at the gateway. A new leader claims the gateway only after it commits an entry in its term. The gateway rejects messages from a superseded owner even if the old leader is still running. This setup assumes trusted processes and models one venue session per exchange instance.
 
 Send a limit order with `SUBMIT <request_id> <order_id> <quantity> <instrument> <BUY|SELL> <price_ticks>`. Set identical risk limits on every member. The defaults are 1,000 units per order, a price band of 1–100,000 ticks, 1,000,000 tick-units of per-order notional, and 2,000 units of reserved exposure per instrument. Override them with `--risk-max-quantity`, `--risk-min-price`, `--risk-max-price`, `--risk-max-notional`, and `--risk-max-exposure`. Reserved exposure is the absolute net filled position plus working buy and sell quantities. A pending cancel continues to reserve its remaining quantity until the execution report arrives.
 
-Add `--risk-max-desk-exposure 10` to **every fenced Raft member** to cap the sum of per-instrument reservations at 10 contracts. This optional cap charges each contract one unit and nets fills only within an instrument. A new order that cannot fit returns `ERR RISK_DESK_EXPOSURE`. Retries use the original ID and consume the original reservation. Treat limit and session configuration as fixed across the deployment. With selective recovery enabled, a new leader can admit an order within the conservative desk reservation before replaying other symbols. If the decision depends on another symbol, it fetches that history first. [Desk admission experiment](REPORT.md#shared-desk-risk-during-recovery)
+Add `--risk-max-desk-exposure 10` to **every fenced Raft member** to cap the sum of per-instrument reservations at 10 contracts. This optional cap charges each contract one unit and nets fills only within an instrument. A new order that cannot fit returns `ERR RISK_DESK_EXPOSURE`. Retries use the original ID and consume the original reservation. Treat limit and session configuration as fixed across the deployment. With selective recovery enabled, a new leader can admit an order within the conservative desk reservation before replaying other symbols. If the decision depends on another symbol, it fetches that history first. [Desk admission experiment](report/REPORT.md#shared-desk-risk-during-recovery)
 
 Use the client port of the elected leader for this example.
 
@@ -347,18 +347,18 @@ The archived comparison used three Raft members and ran four matched 250-order t
 | Asynchronous primary-backup | 441.3 µs | 773.2 µs | 2,042 | 3.37 ms |
 | Raft | 1,308.4 µs | 2,549.7 µs | 773 | 513.56 ms |
 
-The WAL timer includes killing the node, appending a torn record, restarting and checking recovery. The primary-backup timer assumes immediate operator promotion and ends after a fresh submission, before retrying the missing request. The Raft timer includes automatic election, two recovered reads and a fresh submission. Each mode's final order states matched the simulator. The asynchronous baseline required a client retry to recover an acknowledged order in all 12 partition trials. The venue-aware experiment separately verifies reconstruction while the client is offline. [Final four-mode results and methodology](REPORT.md#final-build-comparison) · [Raw four-mode data](experiments/final_modes_results.json)
+The WAL timer includes killing the node, appending a torn record, restarting and checking recovery. The primary-backup timer assumes immediate operator promotion and ends after a fresh submission, before retrying the missing request. The Raft timer includes automatic election, two recovered reads and a fresh submission. Each mode's final order states matched the simulator. The asynchronous baseline required a client retry to recover an acknowledged order in all 12 partition trials. The venue-aware experiment separately verifies reconstruction while the client is offline. [Final four-mode results and methodology](report/REPORT.md#final-build-comparison) · [Raw four-mode data](code/experiments/final_modes_results.json)
 
-Run the venue recovery demo and the fixed-arrival-rate Raft benchmark with the command below. `PROFILE SUBMIT ...` appends six nanosecond offsets from the start of server processing. They mark the start and end of the intent commit, venue send and reply, report commit, and completion. The load driver records scheduled arrival and actual dispatch separately so it can report queueing and end-to-end latency. [Venue-aware recovery and load results](REPORT.md#venue-aware-recovery-and-risk-controls) · [Raw results](experiments/venue_evaluation.json)
+Run the venue recovery demo and the fixed-arrival-rate Raft benchmark with the command below. `PROFILE SUBMIT ...` appends six nanosecond offsets from the start of server processing. They mark the start and end of the intent commit, venue send and reply, report commit, and completion. The load driver records scheduled arrival and actual dispatch separately so it can report queueing and end-to-end latency. [Venue-aware recovery and load results](report/REPORT.md#venue-aware-recovery-and-risk-controls) · [Raw results](code/experiments/venue_evaluation.json)
 
 ```sh
 python3 experiments/evaluate.py venue-load --orders 250 --rates 100,300,700,1400 \
   --fault-trials 5 --output build/venue_evaluation.json
 ```
 
-The fenced Raft recovery trials recorded 508.772 ms median time to observe election and 512.674 ms median time to safe trading. The fixed-arrival-rate workload recorded 4.473 ms end-to-end p99 at 300 offered orders/s and 317.495 ms at 1,400 offered orders/s as the queue grew. [Venue-aware results](REPORT.md#venue-aware-recovery-and-risk-controls)
+The fenced Raft recovery trials recorded 508.772 ms median time to observe election and 512.674 ms median time to safe trading. The fixed-arrival-rate workload recorded 4.473 ms end-to-end p99 at 300 offered orders/s and 317.495 ms at 1,400 offered orders/s as the queue grew. [Venue-aware results](report/REPORT.md#venue-aware-recovery-and-risk-controls)
 
-The report also includes the [stalled-follower experiment](REPORT.md#stalled-follower-comparison), [interleaved healthy-follower comparison](REPORT.md#healthy-replication-follow-up), and [commit-announcement experiment](REPORT.md#commit-announcement-coalescing). See the [results index](REPORT.md#experiment-data) for every raw dataset.
+The report also includes the [stalled-follower experiment](report/REPORT.md#stalled-follower-comparison), [interleaved healthy-follower comparison](report/REPORT.md#healthy-replication-follow-up), and [commit-announcement experiment](report/REPORT.md#commit-announcement-coalescing). See the [results index](report/REPORT.md#experiment-data) for every raw dataset.
 
 ## Project scope and layout
 
@@ -366,16 +366,24 @@ The prototype uses a trusted TCP interface and evaluates synthetic orders, loopb
 
 | Path | Contents |
 | --- | --- |
-| [`src/`](src/) | C++ order state machine, WAL, TCP transport, exchange, and replication services |
-| [`src/raft.cpp`](src/raft.cpp) | Raft elections, quorum commits, durable term and vote, and log repair |
-| [`src/risk.cpp`](src/risk.cpp) | Order limits and per-instrument exposure |
-| [`Vagrantfile`](Vagrantfile) | Linux VMs for the tests and for clusters of three to ten nodes |
-| [`experiments/evaluate.py`](experiments/evaluate.py) | Integration tests, fault injection, and benchmark driver |
-| [`experiments/final_modes_results.json`](experiments/final_modes_results.json) | Final four-mode steady-state and recovery trials |
-| [`experiments/venue_evaluation.json`](experiments/venue_evaluation.json) | Time to safe trading and fixed-arrival-rate load |
-| [`REPORT.md`](REPORT.md) | System design, experimental method, and results |
-| [`DEMO.md`](DEMO.md) | Step-by-step venue, order lifecycle, and Raft failover walkthrough |
-| [`Meeting Notes/`](Meeting%20Notes/) | Group project notes and recordings |
+| [`report/`](report/REPORT.md) | Technical report: system design, experimental method, and results |
+| [`poster/`](poster/poster.png) | Final poster |
+| [`demo/`](demo/) | Slides, the [5-minute demo video](demo/ie421_fall2026_grp05_5_min_demo.mp4), and the [45-second demo video](demo/45_second_demo.mp4) |
+| [`code/`](code/) | Source, tests, experiments, dashboard, Makefile, and Vagrant setup |
+| [`meeting_notes/`](meeting_notes/) | Group project notes and recordings |
+
+Main files inside `code/`:
+
+| Path | Contents |
+| --- | --- |
+| [`src/`](code/src/) | C++ order state machine, WAL, TCP transport, exchange, and replication services |
+| [`src/raft.cpp`](code/src/raft.cpp) | Raft elections, quorum commits, durable term and vote, and log repair |
+| [`src/risk.cpp`](code/src/risk.cpp) | Order limits and per-instrument exposure |
+| [`Vagrantfile`](code/Vagrantfile) | Linux VMs for the tests and for clusters of three to ten nodes |
+| [`experiments/evaluate.py`](code/experiments/evaluate.py) | Integration tests, fault injection, and benchmark driver |
+| [`experiments/final_modes_results.json`](code/experiments/final_modes_results.json) | Final four-mode steady-state and recovery trials |
+| [`experiments/venue_evaluation.json`](code/experiments/venue_evaluation.json) | Time to safe trading and fixed-arrival-rate load |
+| [`DEMO.md`](code/DEMO.md) | Step-by-step venue, order lifecycle, and Raft failover walkthrough |
 
 ## Rebuild specification
 

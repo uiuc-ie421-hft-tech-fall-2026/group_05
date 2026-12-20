@@ -1,5 +1,6 @@
-/build/
+build/
 __pycache__/
 *.wal
 *.wal.promoted
 .vagrant/
+.DS_Store

@@ -13,7 +13,7 @@ Build the guided incident and replay first. A free-form trader blotter and a thr
 | [Dashboard server](../experiments/dashboard.py) and [page](index.html) | Keep the one-click demo usable throughout. Today a single POST owns the cluster lifetime and streams NDJSON to one browser. Interactive mode needs a session that survives a browser disconnect. |
 | [Evaluation harness](../experiments/evaluate.py) | Reuse `Lab`, `raft_addresses`, `start_raft_node`, `raft_leader`, `link_to`, and `venue_fill`. The existing `raft_venue_recovery_scenario` supplies the reference commands and assertions. Preserve its observer and benchmark return values for existing callers. |
 | [Partition experiment](../experiments/partition_study.py) | Reuse the pattern for observing a successful `GATEWAY_CLAIM` at a venue link. Capture the replacement's term and owner. |
-| [Demo guide](../DEMO.md) and [protocol reference](../README.md) | Use actual command replies as the contract for order state, risk, and readiness. `READY` can initiate reconciliation. A background UI refresh must never send it. |
+| [Demo guide](../DEMO.md) and [protocol reference](../../README.md) | Use actual command replies as the contract for order state, risk, and readiness. `READY` can initiate reconciliation. A background UI refresh must never send it. |
 
 ## Milestone 1 — A controllable incident without a browser
 

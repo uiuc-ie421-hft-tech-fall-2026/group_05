@@ -22,7 +22,7 @@ vagrant --version
 VBoxManage --version
 ```
 
-The installer is about 56 MB and will ask for your computer password. Run all `vagrant` commands from the repository root (the directory containing `Vagrantfile`). The first boot downloads the `bento/ubuntu-24.04` box (about 767 MB), and each VM then installs a compiler and builds the project, so expect to wait a few minutes.
+The installer is about 56 MB and will ask for your computer password. Run all `vagrant` commands from `code/` (the directory containing `Vagrantfile`). The first boot downloads the `bento/ubuntu-24.04` box (about 767 MB), and each VM then installs a compiler and builds the project, so expect to wait a few minutes.
 
 Each VM gets 2 CPU cores and 1536 MB of memory by default:
 
