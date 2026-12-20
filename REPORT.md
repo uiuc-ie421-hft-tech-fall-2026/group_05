@@ -2,6 +2,35 @@
 
 **IE 421 · Group 05 · Final report**
 
+## 1. Team Members & Contact Information
+
+| Name | Program | Email |
+| --- | --- | --- |
+| Jianing Li | Master of Computer Science @ UIUC | [chloeljn020903@gmail.com](mailto:chloeljn020903@gmail.com) |
+| Aryan Kataria | Computer Engineering @ UIUC | [akata5@illinois.edu](mailto:akata5@illinois.edu) |
+| Guoyueyang Cheng | Master of Computer Science @ UIUC | [guoyueyangcheng@gmail.com](mailto:guoyueyangcheng@gmail.com) |
+
+## 2. Individual Contributions
+
+**Jianing Li**
+
+- Implemented the core C++ order management system, including order processing, the exchange simulator, write-ahead logging, and crash recovery.
+- Implemented synchronous and asynchronous primary–backup replication and the initial Raft consensus layer.
+- Added exchange replay and reconciliation, stale-leader write fencing, and pre-trade risk checks.
+- Wrote integration tests and benchmarks for replication and recovery.
+
+**Aryan Kataria**
+
+- Implemented selective recovery by instrument and shared risk limits across instruments.
+- Built the live failover dashboard with guided incident recording and replay.
+- Wrote integration tests and benchmark scripts for failover under load, network partitions, and selective recovery.
+
+**Guoyueyang Cheng**
+
+- Extended Raft to support configurable clusters of three or more nodes.
+- Updated quorum calculations for elections, commits, and read confirmation, and parallelized vote requests.
+- Added integration tests for larger clusters and configured Vagrant to deploy OMS nodes and the simulated exchange on separate VMs.
+
 ## Abstract
 
 An exchange accepts a ten-unit buy, but its acknowledgment never reaches the order management system (OMS). The leader crashes. Four units fill while the client is offline. **When can the replacement safely accept another order?** A new leader can have a valid majority and still be missing the fill. Our C++20 OMS recovers the four-unit position and six working units from a simulated exchange, preserving all ten units of exposure without a client retry.
